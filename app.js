@@ -17,7 +17,7 @@
   var calc = null;
   var saveRate = 20;
 
-  var live = { acc: 0, baseAcc: 0, runMark: 0, running: false, timer: null };
+  var live = { acc: 0, baseAcc: 0, runMark: 0, running: false, timer: null, fitLen: 0 };
 
   /* ── 숫자·금액 포맷 ─────────────────────────────── */
   function fmt(n) {
@@ -372,12 +372,26 @@
     return Math.max(0, currentAcc()) * calc.perSec;
   }
 
+  function fitLive(len) {
+    if (len === live.fitLen) return;
+    live.fitLen = len;
+    var el = $id("live-amount");
+    el.style.fontSize = "";
+    var guard = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && guard < 24) {
+      var cs = parseFloat(window.getComputedStyle(el).fontSize) || 40;
+      el.style.fontSize = (cs * 0.94).toFixed(1) + "px";
+      guard++;
+    }
+  }
+
   function renderLive() {
     if (!calc) return;
     var v = earnedNow();
     var intPart = Math.floor(v);
     var dec = Math.floor((v - intPart) * 100);
     $id("live-amount").innerHTML = fmt(intPart) + '<span class="dec">.' + (dec < 10 ? "0" + dec : dec) + '</span><span class="won">원</span>';
+    fitLive(String(intPart).length);
 
     var acc = currentAcc();
     var cap = state.hours * 3600;
