@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0B1420" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="연봉·월급과 근무시간만 넣으면 2026년 4대보험·세금 떼고 남는 실수령액, 세후 시급, 초당 수익과 지금 이 순간 번 돈을 실시간으로 보여줘요. 치킨·커피·월세 환산까지." />
+<title>내 연봉·시급 실시간 계산기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1420'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%2334E1B6' font-family='sans-serif' font-weight='bold'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="내 연봉·시급 실시간 계산기" />
+<meta property="og:description" content="지금 이 순간 내가 버는 돈이 올라가는 화면. 2026년 세후 실수령액·세후 시급·초당 수익·치킨 환산까지." />
+<meta name="twitter:card" content="summary" />
+<script src="https://waffleweb.co/sdk.js" async></script>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="brand">
+    <span class="brand-mark" aria-hidden="true">₩</span>
+    <span class="brand-name">내 연봉·시급 계산기</span>
+    <span class="brand-by">2026</span>
+  </header>
+
+  <!-- ── 입력 ───────────────────────────────────── -->
+  <section id="view-start" class="view">
+    <p class="eyebrow"><span class="dot"></span>2026년 4대보험 요율 반영</p>
+    <h1 class="lead">지금 이 순간,<br />나는 <em>얼마</em> 벌고 있을까?</h1>
+    <p class="sub">연봉과 근무시간만 넣으면<br />세후 시급부터 초당 수익까지 바로 나와요.</p>
+
+    <form class="card form" id="form" autocomplete="off" novalidate>
+      <div class="seg" role="group" aria-label="급여 기준">
+        <button type="button" class="seg-btn is-on" data-pay="annual">연봉</button>
+        <button type="button" class="seg-btn" data-pay="monthly">월급</button>
+      </div>
+
+      <label class="field amount-field">
+        <span class="lab" id="amount-lab">연봉</span>
+        <span class="amount-wrap">
+          <input type="text" id="amount" inputmode="numeric" placeholder="3,000" aria-describedby="amount-hint" />
+          <span class="unit">만원</span>
+        </span>
+        <span class="hint" id="amount-hint">세전 금액이에요. 식대 등 비과세는 빼고 계산해요.</span>
+      </label>
+
+      <div class="chips quick" id="quick" role="group" aria-label="빠른 선택">
+        <button type="button" class="chip" data-v="2400">2,400</button>
+        <button type="button" class="chip" data-v="3000">3,000</button>
+        <button type="button" class="chip" data-v="3600">3,600</button>
+        <button type="button" class="chip" data-v="5000">5,000</button>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <span class="lab">주 근무일수</span>
+          <div class="stepper">
+            <button type="button" class="step" data-step="days" data-d="-1" aria-label="근무일수 줄이기">−</button>
+            <span class="step-val" id="days-val">5일</span>
+            <button type="button" class="step" data-step="days" data-d="1" aria-label="근무일수 늘리기">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lab">하루 근무시간</span>
+          <div class="stepper">
+            <button type="button" class="step" data-step="hours" data-d="-0.5" aria-label="근무시간 줄이기">−</button>
+            <span class="step-val" id="hours-val">8시간</span>
+            <button type="button" class="step" data-step="hours" data-d="0.5" aria-label="근무시간 늘리기">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lab">고용 형태</span>
+        <div class="seg seg-emp" role="group" aria-label="고용 형태">
+          <button type="button" class="seg-btn is-on" data-emp="employee">직장인 · 4대보험</button>
+          <button type="button" class="seg-btn" data-emp="freelance">프리랜서 · 3.3%</button>
+        </div>
+      </div>
+
+      <div class="row2">
+        <label class="field">
+          <span class="lab">출근 시각</span>
+          <input type="time" id="start-at" value="09:00" />
+          <span class="hint">실시간 카운터 기준</span>
+        </label>
+        <label class="field">
+          <span class="lab">부양가족 <span class="opt">(본인 포함)</span></span>
+          <select id="dependents">
+            <option value="1">1명 (본인)</option>
+            <option value="2">2명</option>
+            <option value="3">3명</option>
+            <option value="4">4명</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="msg-note" id="form-msg" hidden></p>
+      <button class="btn-primary" type="submit">실시간으로 계산하기</button>
+    </form>
+
+    <div class="mini-card">
+      <p class="mini-t">2026년 최저임금은 시급 10,320원</p>
+      <p class="mini-b">월 환산 2,156,880원(주 40시간·주휴 포함). 내 시급이 최저임금의 몇 %인지 결과에서 바로 보여 드려요.</p>
+    </div>
+
+    <p class="footnote small">2026년 요율 기준 <b>근사치</b>예요. 회사·비과세·부양가족에 따라 실제 금액과 달라질 수 있어요.<br />입력한 정보는 이 기기 밖으로 나가지 않아요.</p>
+  </section>
+
+  <!-- ── 결과 ───────────────────────────────────── -->
+  <section id="view-result" class="view" hidden>
+    <button type="button" class="back" id="btn-back">← 다시 계산</button>
+
+    <!-- 실시간 카운터 -->
+    <div class="live-card" id="live-card">
+      <div class="live-head">
+        <span class="live-lab">오늘 지금까지 번 돈</span>
+        <span class="live-status" id="live-status"><i></i>일시정지</span>
+      </div>
+      <p class="live-amount" id="live-amount">0<span class="dec">.00</span><span class="won">원</span></p>
+      <p class="live-meta" id="live-meta">출근 09:00 · 0분 근무</p>
+      <p class="live-rate" id="live-rate">초당 0원 · 분당 0원</p>
+      <div class="live-btns">
+        <button type="button" class="btn-live" id="btn-live">▶ 시작</button>
+        <button type="button" class="btn-ghost" id="btn-reset">초기화</button>
+      </div>
+      <p class="live-snack" id="live-snack">☕ 아메리카노 0잔 · 🍗 치킨 0마리</p>
+    </div>
+
+    <!-- 시급 요약 -->
+    <div class="stat-grid">
+      <div class="stat stat-main">
+        <p class="stat-k">세후 시급</p>
+        <p class="stat-v" id="s-hourly">-</p>
+        <p class="stat-s" id="s-hourly-sub">-</p>
+      </div>
+      <div class="stat">
+        <p class="stat-k">세전 시급</p>
+        <p class="stat-v small" id="s-gross-hourly">-</p>
+        <p class="stat-s">월 <span id="s-hours">-</span>시간 기준</p>
+      </div>
+      <div class="stat">
+        <p class="stat-k">하루 · 세후</p>
+        <p class="stat-v small" id="s-daily">-</p>
+        <p class="stat-s" id="s-daily-sub">-</p>
+      </div>
+      <div class="stat">
+        <p class="stat-k">한 달 · 세후</p>
+        <p class="stat-v small" id="s-monthly">-</p>
+        <p class="stat-s" id="s-monthly-sub">-</p>
+      </div>
+    </div>
+
+    <!-- 실수령액 -->
+    <div class="card block">
+      <div class="block-head">
+        <h2 class="block-t">세금 떼고 남는 돈</h2>
+        <span class="tag" id="emp-tag">4대보험</span>
+      </div>
+      <div class="net-row">
+        <div>
+          <p class="net-k">월 세전</p>
+          <p class="net-v" id="net-gross">-</p>
+        </div>
+        <div class="net-arrow" aria-hidden="true">→</div>
+        <div class="net-right">
+          <p class="net-k">월 세후</p>
+          <p class="net-v accent" id="net-net">-</p>
+        </div>
+      </div>
+      <p class="net-rate" id="net-rate">-</p>
+      <ul class="deduct" id="deduct"></ul>
+      <p class="block-foot" id="net-foot">-</p>
+    </div>
+
+    <!-- 환산 -->
+    <div class="card block">
+      <div class="block-head">
+        <h2 class="block-t">이 시급이면, 벌려면?</h2>
+        <span class="tag mint" id="conv-tag">세후 기준</span>
+      </div>
+      <ul class="conv" id="conversion"></ul>
+    </div>
+
+    <!-- 심층 분석 (광고) -->
+    <div class="card block deep" id="deep-card">
+      <div class="block-head">
+        <h2 class="block-t">심층 분석</h2>
+        <span class="tag">N잡 비교 · 1년 모으면</span>
+      </div>
+      <div id="deep-lock">
+        <p class="lock-b">이 월급으로 1년 모으면 얼마일까요?<br />내 시급과 N잡·부업 시급을 나란히 비교해 드려요.</p>
+        <ul class="lock-list">
+          <li>저축률 10·20·30%로 1년·3년·5년 모은 돈</li>
+          <li>1억까지 걸리는 시간</li>
+          <li>8가지 N잡 시급 비교표(내 시급 대비 %)</li>
+        </ul>
+        <button type="button" class="btn-deep" id="deep-open">심층 분석 열기</button>
+        <p class="lock-note">광고 한 번 보고 열려요 · 광고가 없으면 그냥 열려요.</p>
+        <p class="msg-note" id="deep-note" hidden></p>
+      </div>
+      <div id="deep-body" hidden></div>
+    </div>
+
+    <div class="share-row">
+      <button type="button" class="btn-share" id="btn-share">공유하기</button>
+      <button type="button" class="btn-card" id="btn-card">결과 카드 만들기</button>
+    </div>
+
+    <p class="footnote small">2026년 요율(국민연금 4.75%·건강보험 7.19%·장기요양 13.14%·고용보험 1.8%) 기준 근사치예요.<br />연말정산·회사 규정·비과세에 따라 실제 금액과 달라질 수 있어요.</p>
+  </section>
+</div>
+
+<!-- 카드 시트 -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-inner" role="dialog" aria-modal="true" aria-label="결과 카드">
+    <img id="share-img" alt="내 시급 결과 카드" />
+    <div class="sheet-btns">
+      <a class="btn-download" id="btn-download" download="내시급_결과카드.png">이미지 저장</a>
+      <button type="button" class="btn-native" id="btn-native" hidden>공유하기</button>
+      <button type="button" class="btn-close" id="sheet-close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
